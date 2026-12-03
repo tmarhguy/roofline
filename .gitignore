@@ -1,0 +1,10 @@
+.env
+secrets/
+__pycache__/
+*.pyc
+.venv/
+deploy.log
+.deploy-failed
+.coverage
+.pytest_cache/
+.ruff_cache/

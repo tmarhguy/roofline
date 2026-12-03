@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GPU Roofline Lab</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <h1>GPU Roofline Lab</h1>
+    <p class="sub">Estimate attainable throughput for a workload with the roofline model.</p>
+
+    <form id="form">
+      <label>Peak compute (TFLOPS)
+        <input id="peak" type="number" step="any" value="20" required>
+      </label>
+      <label>Memory bandwidth (GB/s)
+        <input id="bw" type="number" step="any" value="500" required>
+      </label>
+      <label>Arithmetic intensity (FLOP/byte)
+        <input id="ai" type="number" step="any" value="8" required>
+      </label>
+      <button type="submit">Analyze</button>
+    </form>
+
+    <p id="error" class="error" hidden></p>
+
+    <section class="cards">
+      <div class="card"><span>Attainable</span><strong id="r-att">-</strong></div>
+      <div class="card"><span>Bottleneck</span><strong id="r-bn">-</strong></div>
+      <div class="card"><span>Utilization</span><strong id="r-util">-</strong></div>
+      <div class="card"><span>Ridge point</span><strong id="r-ridge">-</strong></div>
+    </section>
+
+    <svg id="chart" viewBox="0 0 640 400" role="img" aria-label="Roofline chart"></svg>
+
+    <footer>CIS 1912 Final Project</footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

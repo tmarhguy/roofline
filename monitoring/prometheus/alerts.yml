@@ -1,0 +1,24 @@
+groups:
+  - name: roofline-lab
+    rules:
+      - alert: RooflineAppDown
+        expr: up{job="roofline"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Roofline app is not being scraped"
+      - alert: RooflineHealthProbeFailing
+        expr: probe_success{job="blackbox-health"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Roofline /health probe is failing"
+      - alert: RooflineHighP95Latency
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m]))) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Roofline p95 latency above 500 ms"

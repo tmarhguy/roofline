@@ -1,0 +1,89 @@
+name: roofline-lab
+
+services:
+  app:
+    build: .
+    image: roofline-lab:local
+    ports:
+      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-8000}:8000"
+    restart: unless-stopped
+    # healthcheck inherited from Dockerfile HEALTHCHECK
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"     # private; reach via SSH tunnel
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.30.0
+    volumes:
+      - ./monitoring/blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    volumes:
+      - ./monitoring/alertmanager:/etc/alertmanager:ro
+      - alertmanager-data:/alertmanager
+    secrets:
+      - discord_webhook_url
+    ports:
+      - "127.0.0.1:9093:9093"     # private; reach via SSH tunnel
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"        # graders can view without credentials
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer        # read-only
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/roofline-ops.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  caddy:                       # Stretch #11 only; inactive unless COMPOSE_PROFILES=tls
+    image: caddy:2.11.9
+    profiles: ["tls"]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
+secrets:
+  discord_webhook_url:
+    file: ./secrets/discord_webhook_url
+
+volumes:
+  prometheus-data:
+  alertmanager-data:
+  grafana-data:
+  caddy-data:
+  caddy-config:

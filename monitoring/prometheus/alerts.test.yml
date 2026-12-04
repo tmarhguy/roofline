@@ -1,0 +1,39 @@
+rule_files:
+  - alerts.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'up{job="roofline", instance="app:8000"}'
+        values: '1 1 0 0 0 0'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: RooflineAppDown
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: RooflineAppDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: roofline
+              instance: app:8000
+            exp_annotations:
+              summary: "Roofline app is not being scraped"
+
+  - interval: 1m
+    input_series:
+      - series: 'probe_success{job="blackbox-health", instance="http://app:8000/health"}'
+        values: '1 0 0 0 0'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: RooflineHealthProbeFailing
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: RooflineHealthProbeFailing
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: blackbox-health
+              instance: http://app:8000/health
+            exp_annotations:
+              summary: "Roofline /health probe is failing"

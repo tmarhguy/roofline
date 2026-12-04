@@ -1,0 +1,13 @@
+.git
+.github
+tests
+docs
+monitoring
+deploy
+scripts
+.venv
+__pycache__
+*.pyc
+.env
+secrets
+.coverage

@@ -1,0 +1,59 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRAFANA_ADMIN_PASSWORD: ci-only-not-a-secret
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - uses: pre-commit/action@v3.0.1
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements-dev.txt
+      - run: pytest --cov=app --cov-report=term-missing --cov-fail-under=90
+
+  config-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: make check
+
+  integration:
+    needs: [lint, test, config-check]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: make setup
+      - name: Build image
+        run: docker build -t roofline-lab:ci .
+      - name: Standalone container smoke test
+        run: |
+          docker run -d --name smoke -p 8000:8000 roofline-lab:ci
+          ./scripts/smoke.sh http://localhost:8000
+          docker rm -f smoke
+      - name: Full stack up
+        run: docker compose up -d --build --wait --wait-timeout 180
+      - run: ./scripts/smoke.sh http://localhost:8000
+      - run: ./scripts/verify-monitoring.sh
+      - if: failure()
+        run: docker compose logs --no-color
+      - if: always()
+        run: docker compose down -v

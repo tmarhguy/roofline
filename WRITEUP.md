@@ -1,8 +1,8 @@
 # GPU Roofline Lab: CIS 1912 Final Project
 
-**Team:** TODO · **Repo:** https://github.com/tmarhguy/cis1912-final · **Live app:** http://TODO-EIP/ · **Dashboard (read-only):** http://TODO-EIP:3000
+**Team:** TODO · **Repo:** https://github.com/tmarhguy/cis1912-final · **Live app:** https://roofline.tmarhguy.com · **Dashboard (read-only):** https://grafana.roofline.tmarhguy.com
 
-<!-- Before submitting: replace every TODO, add screenshots to docs/evidence/, and delete any topic whose acceptance checks did not pass (or move it to "Additional practices (not claimed)"). -->
+<!-- Before submitting: replace Team TODO, add screenshots to docs/evidence/, and delete any topic whose acceptance checks did not pass (or move it to "Additional practices (not claimed)"). -->
 
 ## Project Overview
 
@@ -11,11 +11,12 @@ GPU Roofline Lab is a small web service that applies the roofline performance mo
 ## Live AWS Deployment
 
 - **Instance:** EC2 t3.small, Ubuntu 24.04 LTS, 20 GB gp3. t3.small rather than t3.micro because Prometheus and Grafana together are tight on 1 GB of RAM.
-- **Address:** an Elastic IP, so the URLs in this document do not change if the instance is stopped and started.
+- **Address:** an Elastic IP behind branded DNS — `roofline.tmarhguy.com` (app) and `grafana.roofline.tmarhguy.com` (Grafana). Both A records point at the EIP so the public URLs stay stable across stop/start.
+- **Public URLs:** https://roofline.tmarhguy.com (app) and https://grafana.roofline.tmarhguy.com (anonymous Viewer). TLS is terminated by Caddy (`COMPOSE_PROFILES=tls`); Caddy also blocks public `/metrics`.
 - **Security group:**
   - 22 from our IP only: administration over SSH, not exposed to the internet.
-  - 80 from anywhere: the app (`APP_PORT=80` in `.env`).
-  - 3000 from anywhere: Grafana, with anonymous Viewer access so graders can see live dashboards without credentials. Admin still requires the password in `.env`.
+  - 80 and 443 from anywhere: HTTP→HTTPS redirect and the app / Grafana via Caddy.
+  - 3000 closed once Grafana is only reached through Caddy (open it only for a non-TLS interim). Admin still requires the password in `.env`.
   - 9090 (Prometheus), 9093 (Alertmanager), 9115 (Blackbox) closed. Compose binds Prometheus and Alertmanager to 127.0.0.1, and we reach them through `ssh -L` (`make tunnel`).
 - **Boot survival:** Docker is enabled under systemd and every service has `restart: unless-stopped`, so the stack returns after `sudo reboot`.
 
@@ -24,24 +25,24 @@ GPU Roofline Lab is a small web service that applies the roofline performance mo
 ```
                  internet
                     |
-        +-----------+------------+
-        | :80                    | :3000 (anonymous Viewer)
-        v                        v
-  +-----------+            +-----------+
-  |    app    |            |  Grafana  |
-  |  FastAPI  |            +-----+-----+
-  | /metrics  |                  | PromQL (provisioned datasource)
-  | /health   |                  v
-  +-----^-----+   scrape   +-------------+   alerts   +--------------+   webhook   +---------+
-        |  ^--------------- |  Prometheus | ---------> | Alertmanager | ----------> | Discord |
-        |                   +------+------+            +--------------+             +---------+
-        |  GET /health             | scrape /probe       127.0.0.1:9093
-        +------------------ +------v------+
-                            |  Blackbox   |
-                            |  exporter   |
-                            +-------------+
+        +-----------+------------------------+
+        | :443 roofline.tmarhguy.com         | :443 grafana.roofline.tmarhguy.com
+        v                                    v
+  +-----------+                        +-----------+
+  |   Caddy   |----------------------->|  Grafana  |  (anonymous Viewer)
+  |   TLS     |                        +-----+-----+
+  +-----+-----+                              | PromQL (provisioned datasource)
+        | reverse_proxy app:8000             v
+        v                              +-------------+
+  +-----------+   scrape               |  Prometheus | ---alerts--> Alertmanager --> Discord
+  |    app    | <--------------------- +------+------+              127.0.0.1:9093
+  |  FastAPI  |                               | scrape /probe
+  | /metrics  |                        +------v------+
+  | /health   | <----- GET /health ----|  Blackbox   |
+  +-----------+                        +-------------+
   All containers on one Docker Compose network on a single EC2 host.
   Prometheus is bound to 127.0.0.1:9090 (SSH tunnel only).
+  Public /metrics is blocked at Caddy; Prometheus scrapes app:8000 on the Compose network.
 ```
 
 ## Pillar Coverage Matrix
@@ -103,7 +104,7 @@ GPU Roofline Lab is a small web service that applies the roofline performance mo
 
 ## Additional practices (not claimed)
 
-- **TLS certificates (Caddy):** `deploy/Caddyfile` and the `tls` Compose profile are prepared (automatic Let's Encrypt, `/metrics` blocked publicly). Not claimed unless verified on the live host.
+- **TLS certificates (Caddy):** `deploy/Caddyfile` and the `tls` Compose profile are prepared for `roofline.tmarhguy.com` and `grafana.roofline.tmarhguy.com` (automatic Let's Encrypt, public `/metrics` blocked). Not claimed unless verified on the live host.
 - **Automated rollbacks:** `scripts/deploy.sh` implements pull-based deploy with health-gated rollback, intended for cron on EC2. Not claimed unless the rollback demo passes on the live host.
 
 ## Reproduction Instructions
@@ -138,5 +139,5 @@ make test check               # unit/API tests and config validation (make insta
 - Single EC2 instance with no high availability; an instance failure is an outage.
 - The Blackbox exporter probes from inside the same host, so it is not a true external vantage point.
 - Anonymous Grafana Viewer access is intentional, for grading.
-- The app's `/metrics` endpoint is public on port 80 unless the Caddy TLS profile is enabled.
+- The app's `/metrics` endpoint is public unless the Caddy TLS profile is enabled (then it is blocked at the edge while Prometheus still scrapes internally).
 - There is no real GPU; the app evaluates an analytical model.

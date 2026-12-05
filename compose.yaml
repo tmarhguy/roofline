@@ -65,7 +65,8 @@ services:
     image: caddy:2.11.9
     profiles: ["tls"]
     environment:
-      DOMAIN: ${DOMAIN:-localhost}
+      DOMAIN: ${DOMAIN:-roofline.tmarhguy.com}
+      GRAFANA_DOMAIN: ${GRAFANA_DOMAIN:-grafana.roofline.tmarhguy.com}
     ports:
       - "80:80"
       - "443:443"
@@ -75,6 +76,7 @@ services:
       - caddy-config:/config
     depends_on:
       - app
+      - grafana
     restart: unless-stopped
 
 secrets:

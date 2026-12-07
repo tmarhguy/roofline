@@ -62,6 +62,13 @@ if [ -d "$REPO_ROOT/docs/images" ]; then
   rm -f "$OUT_DIR/images/.gitkeep"
 fi
 
+# Canonical evidence screenshots live in repo-root media/; publish under images/media/
+if [ -d "$REPO_ROOT/media" ]; then
+  mkdir -p "$OUT_DIR/images/media"
+  find "$REPO_ROOT/media" -maxdepth 1 -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.webp' -o -name '*.gif' \) \
+    -exec cp {} "$OUT_DIR/images/media/" \;
+fi
+
 python3 "$REPO_ROOT/scripts/prepare-docs.py" page
 if [ -f "$REPO_ROOT/docs/404.html" ]; then
   python3 "$REPO_ROOT/scripts/prepare-docs.py" not-found

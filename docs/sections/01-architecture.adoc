@@ -16,3 +16,6 @@ All services share one Docker Compose network on a single EC2 host.
 The app image is built from a pinned `python:3.12.16-slim` Dockerfile, runs as non-root `appuser`, and declares a `HEALTHCHECK` on `/health`. Compose pins Prometheus, Grafana, Blackbox, and Alertmanager image tags. `compose.dev.yaml` adds hot reload for local work (`make dev`).
 
 IMPORTANT: Prometheus and Alertmanager stay bound to localhost. Graders use the public app and Grafana; operators reach scrape UIs with `make tunnel HOST=<EIP>`.
+
+.Compose services on one network
+image::media/02-compose-ps.png[docker compose ps — all services up, app healthy,width=800]

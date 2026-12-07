@@ -1,0 +1,49 @@
+[#evidence]
+== Evidence
+
+Screenshots are numbered under the repository root path https://github.com/tmarhguy/roofline/tree/main/media[`media/`] (see https://github.com/tmarhguy/roofline/blob/main/media/README.md[`media/README.md`]). The graded write-up embeds the same files. This chapter is the public gallery.
+
+.Live app
+image::media/12-live-app.png[GPU Roofline Lab UI on the branded host,width=800]
+
+.Compose stack healthy
+image::media/02-compose-ps.png[docker compose ps with healthy app,width=800]
+
+.Docker Desktop
+image::media/15-docker-desktop.png[roofline-lab project in Docker Desktop,width=800]
+
+.Hot reload
+image::media/03-dev-reload.png[Uvicorn StatReload after editing app/main.py,width=800]
+
+.Dockerfile / non-root user
+image::media/01-docker-build.png[docker build and whoami appuser,width=800]
+
+.Automated tests
+image::media/04-pytest.png[pytest 31 passed with 100% coverage,width=800]
+
+.CI on main
+image::media/05-ci-green.png[Green GitHub Actions workflow,width=800]
+
+.Prometheus targets
+image::media/07-prom-targets.png[All scrape targets UP via SSH tunnel,width=800]
+
+.App scrape logs
+image::media/16-app-scrape-logs.png[GET /health and /metrics returning 200,width=800]
+
+.Grafana dashboard
+image::media/08-grafana.png[Roofline Lab Operations dashboard,width=800]
+
+.Alert FIRING
+image::media/09-alert-firing.png[RooflineAppDown firing in Prometheus,width=800]
+
+.Discord firing
+image::media/10-discord-firing.png[Critical Discord webhook embed,width=800]
+
+.Discord resolved
+image::media/10-discord-resolved.png[Resolved Discord webhook embed,width=800]
+
+.Pre-commit private-key block
+image::media/11-precommit-block.png[detect-private-key failed the commit,width=800]
+
+.TLS
+image::media/13-tls.png[HTTPS padlock; public /metrics blocked,width=800]

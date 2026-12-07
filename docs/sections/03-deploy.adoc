@@ -34,3 +34,9 @@ make up
 Without TLS yet, set `APP_PORT=80` and leave `COMPOSE_PROFILES` unset. With the `tls` profile, Caddy terminates HTTPS for both hostnames and blocks public `/metrics` while Prometheus still scrapes `app:8000` on the Compose network.
 
 TIP: Docker is enabled under systemd and every Compose service uses `restart: unless-stopped`, so the stack returns after reboot.
+
+.Live app on the branded host
+image::media/12-live-app.png[GPU Roofline Lab UI,width=800]
+
+.TLS termination
+image::media/13-tls.png[HTTPS padlock; public /metrics blocked at Caddy,width=800]

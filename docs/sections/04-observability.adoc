@@ -9,10 +9,16 @@ The app exports `http_requests_total`, `http_request_duration_seconds`, `rooflin
 
 Grafana is provisioned from `monitoring/grafana/`: fixed Prometheus datasource UID and the “Roofline Lab: Operations” dashboard (scrape UP/DOWN, health probe, traffic, P95, bottlenecks). Anonymous Viewer is intentional for graders.
 
+.Operations dashboard
+image::media/08-grafana.png[Roofline Lab: Operations,width=800]
+
 === Health checks
 
 * Docker `HEALTHCHECK` gates Compose `up --wait` and dependent startup.
 * Blackbox exporter performs HTTP GET `/health` every 15 s for an outside-the-process probe.
+
+.Prometheus targets
+image::media/07-prom-targets.png[Targets UP via SSH tunnel,width=800]
 
 === Alerting
 
@@ -24,3 +30,9 @@ Rules `RooflineAppDown`, `RooflineHealthProbeFailing`, and `RooflineHighP95Laten
 $EDITOR secrets/discord_webhook_url
 docker compose restart alertmanager
 ----
+
+.Firing alert
+image::media/09-alert-firing.png[RooflineAppDown FIRING,width=800]
+
+.Discord notification
+image::media/10-discord-firing.png[Critical alert delivered to Discord,width=800]

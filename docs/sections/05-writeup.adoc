@@ -9,4 +9,6 @@ It follows the official Gradescope / Ed template: project block, per-topic pilla
 
 This documentation site is the public technical manual. It does not replace `WRITEUP.md` for grading. Keep both in sync when topics or live URLs change.
 
-NOTE: TLS (Caddy) and automated rollback (`scripts/deploy.sh`) may appear under “additional practices” in the write-up until verified on the live host.
+Evidence screenshots are shared from https://github.com/tmarhguy/roofline/tree/main/media[`media/`] — see <<evidence,Evidence>> and the embeds inside `WRITEUP.md`.
+
+NOTE: Automated rollback (`scripts/deploy.sh`) may appear under “additional practices” until a rollback demo is captured. TLS evidence is in `media/13-tls.png`.

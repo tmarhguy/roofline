@@ -10,6 +10,7 @@ Read-only Grafana dashboard: https://grafana.roofline.tmarhguy.com (interim: htt
 
 **Repo / branch submitted:** https://github.com/tmarhguy/roofline · `main`
 **Docs:** https://tmarhguy.github.io/roofline/
+**Evidence:** [`media/`](media/) (numbered screenshots)
 
 **How to run it:**
 
@@ -21,6 +22,8 @@ open http://localhost:3000    # Grafana (anonymous Viewer)
 ```
 
 The product is intentionally hackathon-sized: a pure roofline model, a FastAPI layer, and one static page. Most of the work is deployment and developer experience — containers, one-command setup, CI, tests, metrics, dashboards, health checks, and alerting on AWS EC2.
+
+![Live GPU Roofline Lab UI](media/12-live-app.png)
 
 ---
 
@@ -36,6 +39,8 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** Version drift between environments, unrepeatable builds, and production-only bugs that are hard to reproduce.
 
+![Docker build and non-root appuser](media/01-docker-build.png)
+
 ### Topic 2: Docker Compose for local development
 
 **Pillar(s):** Reproducibility, Portability
@@ -45,6 +50,12 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 **Without this approach:** Five hand-typed `docker run` commands with a hand-made network, volumes, and start order.
 
 **Problems that causes:** Undocumented wiring, missed flags, wrong start order, and a stack that only one person knows how to bring up.
+
+![Compose services healthy](media/02-compose-ps.png)
+
+![Docker Desktop project view](media/15-docker-desktop.png)
+
+![Uvicorn hot reload](media/03-dev-reload.png)
 
 ### Topic 3: CI/CD pipeline (GitHub Actions)
 
@@ -56,6 +67,8 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** Steps get skipped; regressions and broken configs reach `main` and the live host.
 
+![Green CI on main](media/05-ci-green.png)
+
 ### Topic 4: Automated tests in CI
 
 **Pillar(s):** Reproducibility
@@ -65,6 +78,8 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 **Without this approach:** Manual clicking through the UI before each change.
 
 **Problems that causes:** Inconsistent checks and missed edge cases (inf/NaN, ridge point, metric labels).
+
+![Pytest with 100% coverage](media/04-pytest.png)
 
 ### Topic 5: Metrics (Prometheus)
 
@@ -76,6 +91,10 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** No history, no rates or percentiles, and no shared view of how the service behaves over time.
 
+![Prometheus targets UP](media/07-prom-targets.png)
+
+![App scrape and health logs](media/16-app-scrape-logs.png)
+
 ### Topic 6: Dashboards (Grafana)
 
 **Pillar(s):** Observability
@@ -85,6 +104,8 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 **Without this approach:** Ad-hoc PromQL in the Prometheus UI, or dashboards clicked together by hand in the browser.
 
 **Problems that causes:** Views are not shareable; hand-built dashboards disappear when the container or volume is recreated.
+
+![Grafana operations dashboard](media/08-grafana.png)
 
 ### Topic 7: One-command setup (Makefile)
 
@@ -96,6 +117,8 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** Typos, missed steps, and slow onboarding whenever someone new clones the repo.
 
+*(Evidence shared with Topic 2: `02-compose-ps.png` — stack from one command.)*
+
 ### Topic 8: Pre-commit hooks
 
 **Pillar(s):** Reproducibility
@@ -105,6 +128,8 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 **Without this approach:** Reviewers catch formatting issues and leaked keys by eye.
 
 **Problems that causes:** Inconsistent style; a leaked key stays in git history permanently.
+
+![Pre-commit blocks private key](media/11-precommit-block.png)
 
 ### Topic 9: Uptime / health check monitoring
 
@@ -116,6 +141,8 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** Silent downtime and delayed response when the process is hung or the endpoint fails.
 
+*(Evidence shared with Topics 5–6: Prometheus targets, Grafana health panel, app scrape logs.)*
+
 ### Topic 10: Alerting
 
 **Pillar(s):** Observability
@@ -125,6 +152,18 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 **Without this approach:** Someone watches dashboards continuously for scrape failures and latency spikes.
 
 **Problems that causes:** Failures sit unnoticed until a human happens to look; no push notification when the service is down.
+
+![Alert FIRING in Prometheus](media/09-alert-firing.png)
+
+![Discord firing alert](media/10-discord-firing.png)
+
+![Discord resolved alert](media/10-discord-resolved.png)
+
+### Additional practice: TLS (Caddy)
+
+HTTPS via the Compose `tls` profile; Caddy terminates certificates for both hostnames and blocks public `/metrics`.
+
+![TLS padlock and blocked metrics](media/13-tls.png)
 
 ---
 
@@ -136,10 +175,34 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 ---
 
+## Implementation evidence
+
+| File | Shows |
+|---|---|
+| [`01-docker-build.png`](media/01-docker-build.png) | Build + non-root `appuser` |
+| [`02-compose-ps.png`](media/02-compose-ps.png) | Full stack healthy |
+| [`03-dev-reload.png`](media/03-dev-reload.png) | Hot reload |
+| [`04-pytest.png`](media/04-pytest.png) | Tests + coverage gate |
+| [`05-ci-green.png`](media/05-ci-green.png) | Green CI on `main` |
+| [`07-prom-targets.png`](media/07-prom-targets.png) | Targets UP |
+| [`08-grafana.png`](media/08-grafana.png) | Live Grafana dashboard |
+| [`09-alert-firing.png`](media/09-alert-firing.png) | Alert FIRING |
+| [`10-discord-firing.png`](media/10-discord-firing.png) | Discord firing |
+| [`10-discord-resolved.png`](media/10-discord-resolved.png) | Discord resolved |
+| [`11-precommit-block.png`](media/11-precommit-block.png) | Private-key hook |
+| [`12-live-app.png`](media/12-live-app.png) | Live app UI |
+| [`13-tls.png`](media/13-tls.png) | TLS + `/metrics` blocked |
+| [`15-docker-desktop.png`](media/15-docker-desktop.png) | Docker Desktop stack |
+| [`16-app-scrape-logs.png`](media/16-app-scrape-logs.png) | Health/metrics scrapes |
+
+Index: [`media/README.md`](media/README.md).
+
+---
+
 ## Pre-submission checklist
 
-- [ ] Hosted project is up on AWS and reachable at https://roofline.tmarhguy.com or http://18.207.63.201/ (staff can access it)
-- [ ] WRITEUP.md is at the root of the submitted code
+- [x] Hosted project is up on AWS and reachable at https://roofline.tmarhguy.com or http://18.207.63.201/ (staff can access it)
+- [x] WRITEUP.md is at the root of the submitted code
 - [x] At least four topics, covering Reproducibility, Portability, and Observability
 - [x] Each topic has pillar(s), what would have to be done without it, and what problems that causes
 - [ ] Submitted on Gradescope (zip of code, or GitHub repo + branch) — not a PDF

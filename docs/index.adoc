@@ -51,6 +51,7 @@ open http://localhost:3000
 * <<topics,Topics and pillars>> — the ten DevOps topics claimed for grading.
 * <<deploy,Deploy on AWS>> — EC2, DNS, security group, TLS profile.
 * <<observability,Observability>> — metrics, dashboards, probes, alerts.
+* <<evidence,Evidence>> — numbered screenshots from `media/`.
 * <<writeup,Write-up>> — Gradescope deliverable and how it relates to this manual.
 * <<about,About>> — author.
 
@@ -61,6 +62,8 @@ include::sections/02-topics.adoc[]
 include::sections/03-deploy.adoc[]
 
 include::sections/04-observability.adoc[]
+
+include::sections/07-evidence.adoc[]
 
 include::sections/05-writeup.adoc[]
 

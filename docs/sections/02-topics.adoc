@@ -25,3 +25,9 @@ Ten configured practices cover Reproducibility, Portability, and Observability. 
 * *Observability:* topics 5, 6, 9, 10
 
 CI runs lint (pre-commit), pytest with a 90% coverage gate, `promtool` / `amtool` config checks, then a full-stack Compose integration smoke on every push and pull request.
+
+.Green CI on main
+image::media/05-ci-green.png[GitHub Actions workflow success,width=800]
+
+.Pytest coverage gate
+image::media/04-pytest.png[31 passed, 100% coverage,width=800]

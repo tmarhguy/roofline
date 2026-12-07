@@ -28,9 +28,14 @@ provisioned Grafana dashboards, black-box health probes, and Discord alerting �
 all running on a single EC2 host.
 
 **Jump to:** [quick start](#quick-start) · [make targets](#make-targets) ·
-[API](#api) · [architecture](#architecture) · [topics & pillars](#topics--pillars) ·
-[deploy on EC2](#deploying-on-ec2) · [alerts](#alerts-to-discord) ·
-[docs site](https://tmarhguy.github.io/roofline/) · [WRITEUP.md](WRITEUP.md)
+[API](#api) · [architecture](#architecture) · [evidence](#evidence) ·
+[topics & pillars](#topics--pillars) · [deploy on EC2](#deploying-on-ec2) ·
+[alerts](#alerts-to-discord) · [docs site](https://tmarhguy.github.io/roofline/) ·
+[WRITEUP.md](WRITEUP.md)
+
+<p align="center">
+  <img src="media/12-live-app.png" alt="GPU Roofline Lab live UI" width="920">
+</p>
 
 ## Quick start
 
@@ -122,6 +127,43 @@ flowchart LR
 | Caddy → Grafana | Anonymous Viewer dashboard |
 | Prometheus → app / Blackbox | Scrapes and health probe (private `:9090`) |
 | Alertmanager → Discord | Push alerts from rule evaluations |
+
+## Evidence
+
+Numbered screenshots live in [`media/`](media/) (index: [`media/README.md`](media/README.md)). Full captions and per-topic embeds are in [`WRITEUP.md`](WRITEUP.md).
+
+<p align="center">
+  <img src="media/08-grafana.png" alt="Grafana operations dashboard" width="48%">
+  &nbsp;
+  <img src="media/15-docker-desktop.png" alt="Docker Desktop Compose stack" width="48%">
+</p>
+<p align="center">
+  <img src="media/05-ci-green.png" alt="Green CI on main" width="48%">
+  &nbsp;
+  <img src="media/10-discord-firing.png" alt="Discord firing alert" width="48%">
+</p>
+<p align="center">
+  <img src="media/07-prom-targets.png" alt="Prometheus targets UP" width="48%">
+  &nbsp;
+  <img src="media/13-tls.png" alt="TLS padlock" width="48%">
+</p>
+
+| Shot | File |
+|---|---|
+| Dockerfile / non-root | [`01-docker-build.png`](media/01-docker-build.png) |
+| Compose healthy | [`02-compose-ps.png`](media/02-compose-ps.png) |
+| Hot reload | [`03-dev-reload.png`](media/03-dev-reload.png) |
+| Pytest + coverage | [`04-pytest.png`](media/04-pytest.png) |
+| CI green | [`05-ci-green.png`](media/05-ci-green.png) |
+| Prometheus targets | [`07-prom-targets.png`](media/07-prom-targets.png) |
+| Grafana | [`08-grafana.png`](media/08-grafana.png) |
+| Alert FIRING | [`09-alert-firing.png`](media/09-alert-firing.png) |
+| Discord firing / resolved | [`10-discord-firing.png`](media/10-discord-firing.png) · [`10-discord-resolved.png`](media/10-discord-resolved.png) |
+| Pre-commit block | [`11-precommit-block.png`](media/11-precommit-block.png) |
+| Live app | [`12-live-app.png`](media/12-live-app.png) |
+| TLS | [`13-tls.png`](media/13-tls.png) |
+| Docker Desktop | [`15-docker-desktop.png`](media/15-docker-desktop.png) |
+| Scrape logs | [`16-app-scrape-logs.png`](media/16-app-scrape-logs.png) |
 
 ## Topics & pillars
 

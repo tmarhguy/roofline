@@ -248,6 +248,3 @@ Index: [`media/README.md`](media/README.md).
 - [x] WRITEUP.md is at the root of the submitted code
 - [x] At least four topics, covering Reproducibility, Portability, and Observability
 - [x] Each topic has pillar(s), what would have to be done without it, and what problems that causes
-- [ ] Submitted on Gradescope (zip of code, or GitHub repo + branch) — not a PDF
-- [ ] Submitted before Mon Dec 7, 12:00pm ET — and before the 11:50am meeting with Prof. Jing Li that day
-- [ ] No late due date is shown in Gradescope — treat noon as hard

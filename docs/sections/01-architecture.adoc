@@ -17,5 +17,11 @@ The app image is built from a pinned `python:3.12.16-slim` Dockerfile, runs as n
 
 IMPORTANT: Prometheus and Alertmanager stay bound to localhost. Graders use the public app and Grafana; operators reach scrape UIs with `make tunnel HOST=<EIP>`.
 
+[.gallery]
+====
 .Compose services on one network
-image::media/02-compose-ps.png[docker compose ps — all services up, app healthy,width=800]
+image::media/02-compose-ps.png[docker compose ps — all services up, app healthy,width=70%]
+
+.Same stack in Docker Desktop
+image::media/15-docker-desktop.png[roofline-lab containers in Docker Desktop,width=70%]
+====

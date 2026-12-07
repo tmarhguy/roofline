@@ -5,7 +5,6 @@
 **Name:** GPU Roofline Lab
 
 **Hosted URL (staff must be able to access it):** https://roofline.tmarhguy.com
-Fallback EIP: http://18.207.63.201/
 Read-only Grafana dashboard: https://grafana.roofline.tmarhguy.com
 
 **Repo / branch submitted:** https://github.com/tmarhguy/roofline · `main`
@@ -67,11 +66,11 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
   <img src="media/03-dev-reload.png" alt="Uvicorn hot reload" width="70%">
 </p>
 
-### Topic 3: CI/CD pipeline (GitHub Actions)
+### Topic 3: CI pipeline (GitHub Actions)
 
 **Pillar(s):** Reproducibility, Portability
 
-**What it does here:** `.github/workflows/ci.yml` runs lint, pytest (coverage ≥ 90%), config checks (`promtool` / `amtool`), then builds the image and smoke-tests the full Compose stack on every push and PR.
+**What it does here:** `.github/workflows/ci.yml` runs lint, pytest (coverage ≥ 90%), config checks (`promtool` / `amtool`), then builds the image and smoke-tests the full Compose stack on every push and PR. (Documentation Pages deploy is a separate workflow. `scripts/deploy.sh` is an optional pull-based helper on the host — not claimed as automated CD.)
 
 **Without this approach:** Developers remember to run tests and builds by hand before every merge.
 
@@ -244,7 +243,7 @@ Index: [`media/README.md`](media/README.md).
 
 ## Pre-submission checklist
 
-- [x] Hosted project is up on AWS and reachable at https://roofline.tmarhguy.com or http://18.207.63.201/ (staff can access it)
+- [x] Hosted project is up on AWS and reachable at https://roofline.tmarhguy.com (staff can access it)
 - [x] WRITEUP.md is at the root of the submitted code
 - [x] At least four topics, covering Reproducibility, Portability, and Observability
 - [x] Each topic has pillar(s), what would have to be done without it, and what problems that causes

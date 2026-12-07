@@ -9,4 +9,4 @@ if ! command -v make >/dev/null; then
 fi
 sudo systemctl enable --now docker
 sudo usermod -aG docker "$USER"
-echo "Log out and back in, then: git clone https://github.com/tmarhguy/roofline.git && cd roofline && make setup"
+echo "Log out and back in, then: cd ~/roofline && make setup"

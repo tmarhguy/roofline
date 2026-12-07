@@ -82,7 +82,7 @@ For local iteration, `make dev` enables hot reload:
 | `make test` | pytest with 90% coverage gate |
 | `make lint` | All pre-commit hooks on all files |
 | `make check` | `compose config`, `promtool` / `amtool` checks |
-| `make smoke` | API smoke test against the running app |
+| `make smoke` | Internal API smoke (`localhost` / Compose). Not for the public HTTPS URL — Caddy blocks `/metrics` |
 | `make verify` | Prometheus, Alertmanager, and Grafana checks |
 | `make traffic URL=...` | Two minutes of mixed traffic so dashboards move |
 | `make tunnel HOST=<EIP>` | SSH tunnel command for Prometheus / Alertmanager |
@@ -200,7 +200,7 @@ Ten DevOps topics covering **Reproducibility**, **Portability**, and
 |---|---|---|
 | 1 | Dockerfile | Reproducibility, Portability |
 | 2 | Docker Compose | Reproducibility, Portability |
-| 3 | CI pipeline (GitHub Actions) | Reproducibility, Portability |
+| 3 | CI pipeline (GitHub Actions) — not claimed as CD | Reproducibility, Portability |
 | 4 | Automated tests in CI | Reproducibility |
 | 5 | Metrics (Prometheus) | Observability |
 | 6 | Dashboards (Grafana) | Observability |
@@ -221,9 +221,10 @@ Ubuntu 24.04 LTS, **t3.small**, 20 GB gp3, Elastic IP.
 | https://grafana.roofline.tmarhguy.com | Grafana (anonymous Viewer) |
 
 ```bash
-./deploy/ec2-bootstrap.sh            # installs Docker, enables it at boot; log out and back in
 git clone https://github.com/tmarhguy/roofline.git && cd roofline
-make setup
+./deploy/ec2-bootstrap.sh            # Docker + make; then log out and back in
+# after re-login:
+cd ~/roofline && make setup
 # edit .env:
 #   GRAFANA_ADMIN_PASSWORD=<strong>
 #   DOMAIN=roofline.tmarhguy.com
@@ -235,7 +236,11 @@ make setup
 make up
 ```
 
-**Security group:** 22 from your IP only; 80 and 443 from anywhere (TLS). Leave 9090, 9093, and 9115 closed — reach them with `make tunnel HOST=<EIP>`.
+Staff reach the app and Grafana by **hostname** (TLS via Caddy). Raw Elastic IP HTTP redirects to HTTPS and is not a separate virtual host.
+
+**Security group:** 22 from your IP only; 80 and 443 from anywhere (TLS). Leave 9090, 9093, 9115, and 3000 closed — Grafana is on `grafana.roofline.tmarhguy.com`; operators use `make tunnel HOST=<EIP>` for Prometheus / Alertmanager.
+
+`make smoke` is for the app container directly (e.g. `http://localhost:8000`). Against https://roofline.tmarhguy.com it fails the `/metrics` check on purpose because Caddy returns 404 there.
 
 Caddy terminates TLS and blocks public `/metrics`:
 

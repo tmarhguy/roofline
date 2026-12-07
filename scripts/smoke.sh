@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
-# Smoke test a running Roofline Lab instance. Usage: ./scripts/smoke.sh http://localhost:8000
+# Smoke test an *internal* Roofline Lab instance (direct to the app, not via Caddy).
+# Usage: ./scripts/smoke.sh http://localhost:8000
+#
+# Expects /metrics to be reachable. Against the public HTTPS front door this will
+# fail on purpose — Caddy returns 404 for /metrics. Use localhost / Compose
+# network URLs here; use curl for public health/API checks instead.
 set -euo pipefail
 
 BASE="${1:?usage: smoke.sh <base-url>}"

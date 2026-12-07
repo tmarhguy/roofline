@@ -11,4 +11,4 @@ This documentation site is the public technical manual. It does not replace `WRI
 
 Evidence screenshots are shared from https://github.com/tmarhguy/roofline/tree/main/media[`media/`] — see <<evidence,Evidence>> and the embeds inside `WRITEUP.md`.
 
-NOTE: Automated rollback (`scripts/deploy.sh`) may appear under “additional practices” until a rollback demo is captured. TLS evidence is in `media/13-tls.png`.
+NOTE: Topic 3 is a **CI** pipeline (GitHub Actions). `scripts/deploy.sh` is an optional host-side pull helper and is not claimed as automated CD. TLS evidence is in `media/13-tls.png`. Internal `make smoke` expects `/metrics`; the public Caddy front door returns 404 for that path on purpose.

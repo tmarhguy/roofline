@@ -42,6 +42,7 @@ def test_ridge_point_with_float_rounding_is_compute():
         (20, 500, math.nan),
         ("20", 500, 8),
         (True, 500, 8),
+        (20, 1e-308, 8),
     ],
 )
 def test_analyze_rejects_invalid(peak, bw, ai):

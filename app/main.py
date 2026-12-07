@@ -3,12 +3,12 @@
 import time
 from pathlib import Path
 
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.roofline import analyze
 
@@ -42,6 +42,19 @@ class AnalyzeRequest(BaseModel):
     peak_tflops: float = Field(gt=0, le=100_000, allow_inf_nan=False)
     memory_bandwidth_gbps: float = Field(gt=0, le=1_000_000, allow_inf_nan=False)
     arithmetic_intensity: float = Field(gt=0, le=1_000_000, allow_inf_nan=False)
+
+    @field_validator(
+        "peak_tflops",
+        "memory_bandwidth_gbps",
+        "arithmetic_intensity",
+        mode="before",
+    )
+    @classmethod
+    def reject_bool(cls, value: object) -> object:
+        # JSON true/false would otherwise coerce to 1.0/0.0 via float().
+        if isinstance(value, bool):
+            raise ValueError("must be a number, not a boolean")
+        return value
 
 
 app = FastAPI(title="GPU Roofline Lab")
@@ -85,9 +98,12 @@ def index() -> FileResponse:
 
 @app.post("/api/analyze")
 def analyze_endpoint(body: AnalyzeRequest) -> dict:
-    result = analyze(
-        body.peak_tflops, body.memory_bandwidth_gbps, body.arithmetic_intensity
-    )
+    try:
+        result = analyze(
+            body.peak_tflops, body.memory_bandwidth_gbps, body.arithmetic_intensity
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     ANALYSES.inc()
     BOTTLENECK.labels(bottleneck=result["bottleneck"]).inc()
     return result

@@ -56,8 +56,19 @@ def test_analyze_valid():
         {**VALID, "extra": 1},
         {**VALID, "peak_tflops": "fast"},
         {**VALID, "peak_tflops": 100_001},
+        {**VALID, "peak_tflops": True},
+        {**VALID, "memory_bandwidth_gbps": 1e-308},
     ],
-    ids=["zero", "negative", "missing", "extra", "string", "too-large"],
+    ids=[
+        "zero",
+        "negative",
+        "missing",
+        "extra",
+        "string",
+        "too-large",
+        "boolean",
+        "tiny-bandwidth",
+    ],
 )
 def test_analyze_rejects_invalid(payload):
     assert client.post("/api/analyze", json=payload).status_code == 422

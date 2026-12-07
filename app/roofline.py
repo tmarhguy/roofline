@@ -28,6 +28,15 @@ def analyze(
     ridge_point = 1000 * peak_tflops / memory_bandwidth_gbps
     utilization_percent = attainable_tflops / peak_tflops * 100
 
+    results = (
+        memory_roof_tflops,
+        attainable_tflops,
+        ridge_point,
+        utilization_percent,
+    )
+    if not all(math.isfinite(value) for value in results):
+        raise ValueError("inputs produce non-finite roofline results")
+
     if memory_roof_tflops < peak_tflops and not math.isclose(
         memory_roof_tflops, peak_tflops, rel_tol=1e-9
     ):

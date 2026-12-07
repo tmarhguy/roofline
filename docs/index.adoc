@@ -26,7 +26,7 @@ image::media/08-grafana.png[Roofline Lab: Operations dashboard on Grafana,width=
 
 Live surfaces:
 
-* App: https://roofline.tmarhguy.com[roofline.tmarhguy.com] (interim EIP: http://18.207.63.201[])
+* App: https://roofline.tmarhguy.com[roofline.tmarhguy.com]
 * Grafana (anonymous Viewer): https://grafana.roofline.tmarhguy.com[grafana.roofline.tmarhguy.com]
 * Graded write-up (repo root): https://github.com/tmarhguy/roofline/blob/main/WRITEUP.md[`WRITEUP.md`]
 * Source: https://github.com/tmarhguy/roofline[tmarhguy/roofline]

@@ -23,7 +23,9 @@ open http://localhost:3000    # Grafana (anonymous Viewer)
 
 The product is intentionally hackathon-sized: a pure roofline model, a FastAPI layer, and one static page. Most of the work is deployment and developer experience — containers, one-command setup, CI, tests, metrics, dashboards, health checks, and alerting on AWS EC2.
 
-![Live GPU Roofline Lab UI](media/12-live-app.png)
+<p align="center">
+  <img src="media/12-live-app.png" alt="Live GPU Roofline Lab UI" width="70%">
+</p>
 
 ---
 
@@ -39,7 +41,9 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** Version drift between environments, unrepeatable builds, and production-only bugs that are hard to reproduce.
 
-![Docker build and non-root appuser](media/01-docker-build.png)
+<p align="center">
+  <img src="media/01-docker-build.png" alt="Docker build and non-root appuser" width="70%">
+</p>
 
 ### Topic 2: Docker Compose for local development
 
@@ -51,11 +55,17 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** Undocumented wiring, missed flags, wrong start order, and a stack that only one person knows how to bring up.
 
-![Compose services healthy](media/02-compose-ps.png)
+<p align="center">
+  <img src="media/02-compose-ps.png" alt="Compose services healthy" width="70%">
+</p>
 
-![Docker Desktop project view](media/15-docker-desktop.png)
+<p align="center">
+  <img src="media/15-docker-desktop.png" alt="Docker Desktop project view" width="70%">
+</p>
 
-![Uvicorn hot reload](media/03-dev-reload.png)
+<p align="center">
+  <img src="media/03-dev-reload.png" alt="Uvicorn hot reload" width="70%">
+</p>
 
 ### Topic 3: CI/CD pipeline (GitHub Actions)
 
@@ -67,9 +77,13 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** Steps get skipped; regressions and broken configs reach `main` and the live host.
 
-![Green CI workflow graph](media/05-ci-green.png)
+<p align="center">
+  <img src="media/05-ci-green.png" alt="Green CI workflow graph" width="70%">
+</p>
 
-![All GitHub checks passed](media/17-github-checks-green.png)
+<p align="center">
+  <img src="media/17-github-checks-green.png" alt="All GitHub checks passed" width="70%">
+</p>
 
 ### Topic 4: Automated tests in CI
 
@@ -81,7 +95,9 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** Inconsistent checks and missed edge cases (inf/NaN, ridge point, metric labels).
 
-![Pytest with 100% coverage](media/04-pytest.png)
+<p align="center">
+  <img src="media/04-pytest.png" alt="Pytest with 100% coverage" width="70%">
+</p>
 
 ### Topic 5: Metrics (Prometheus)
 
@@ -93,9 +109,13 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** No history, no rates or percentiles, and no shared view of how the service behaves over time.
 
-![Prometheus targets UP](media/07-prom-targets.png)
+<p align="center">
+  <img src="media/07-prom-targets.png" alt="Prometheus targets UP" width="70%">
+</p>
 
-![App scrape and health logs](media/16-app-scrape-logs.png)
+<p align="center">
+  <img src="media/16-app-scrape-logs.png" alt="App scrape and health logs" width="70%">
+</p>
 
 ### Topic 6: Dashboards (Grafana)
 
@@ -107,7 +127,9 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** Views are not shareable; hand-built dashboards disappear when the container or volume is recreated.
 
-![Grafana operations dashboard](media/08-grafana.png)
+<p align="center">
+  <img src="media/08-grafana.png" alt="Grafana operations dashboard" width="70%">
+</p>
 
 ### Topic 7: One-command setup (Makefile)
 
@@ -119,7 +141,9 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** Typos, missed steps, and slow onboarding whenever someone new clones the repo.
 
-![Stack from one-command setup](media/02-compose-ps.png)
+<p align="center">
+  <img src="media/02-compose-ps.png" alt="Stack from one-command setup" width="70%">
+</p>
 
 ### Topic 8: Pre-commit hooks
 
@@ -131,7 +155,9 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** Inconsistent style; a leaked key stays in git history permanently.
 
-![Pre-commit blocks private key](media/11-precommit-block.png)
+<p align="center">
+  <img src="media/11-precommit-block.png" alt="Pre-commit blocks private key" width="70%">
+</p>
 
 ### Topic 9: Uptime / health check monitoring
 
@@ -143,9 +169,13 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** Silent downtime and delayed response when the process is hung or the endpoint fails.
 
-![Blackbox / scrape targets UP](media/07-prom-targets.png)
+<p align="center">
+  <img src="media/07-prom-targets.png" alt="Blackbox / scrape targets UP" width="70%">
+</p>
 
-![Health and metrics probes in app logs](media/16-app-scrape-logs.png)
+<p align="center">
+  <img src="media/16-app-scrape-logs.png" alt="Health and metrics probes in app logs" width="70%">
+</p>
 
 ### Topic 10: Alerting
 
@@ -157,17 +187,25 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** Failures sit unnoticed until a human happens to look; no push notification when the service is down.
 
-![Alert FIRING in Prometheus](media/09-alert-firing.png)
+<p align="center">
+  <img src="media/09-alert-firing.png" alt="Alert FIRING in Prometheus" width="70%">
+</p>
 
-![Discord firing alert](media/10-discord-firing.png)
+<p align="center">
+  <img src="media/10-discord-firing.png" alt="Discord firing alert" width="70%">
+</p>
 
-![Discord resolved alert](media/10-discord-resolved.png)
+<p align="center">
+  <img src="media/10-discord-resolved.png" alt="Discord resolved alert" width="70%">
+</p>
 
 ### Additional practice: TLS (Caddy)
 
 HTTPS via the Compose `tls` profile; Caddy terminates certificates for both hostnames and blocks public `/metrics`.
 
-![TLS padlock and blocked metrics](media/13-tls.png)
+<p align="center">
+  <img src="media/13-tls.png" alt="TLS padlock and blocked metrics" width="70%">
+</p>
 
 ---
 

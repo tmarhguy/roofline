@@ -257,7 +257,9 @@ Stop the app → alert fires → Discord message; start it again → resolved:
 </p>
 
 <p align="center">
-  <img src="media/10-discord-firing.png" alt="Discord critical alert" width="55%">
-  &nbsp;
-  <img src="media/10-discord-resolved.png" alt="Discord resolved alert" width="55%">
+  <img src="media/10-discord-firing.png" alt="Discord critical alert" width="70%">
+</p>
+
+<p align="center">
+  <img src="media/10-discord-resolved.png" alt="Discord resolved alert" width="70%">
 </p>

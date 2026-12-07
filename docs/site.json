@@ -1,0 +1,23 @@
+{
+  "name": "GPU Roofline Lab",
+  "label": "Documentation",
+  "title": "GPU Roofline Lab",
+  "description": "CIS 1912 final: a small FastAPI roofline service with Docker Compose, CI, Prometheus, Grafana, health checks, and Discord alerting on AWS EC2.",
+  "url": "",
+  "image": "",
+  "about": "#about",
+  "repository": "https://github.com/tmarhguy/roofline",
+  "website": "https://roofline.tmarhguy.com",
+  "source": "https://github.com/tmarhguy/roofline/blob/main/docs/index.adoc",
+  "groups": {
+    "0": "Documentation",
+    "6": "Author"
+  },
+  "branch": "main",
+  "hero": null,
+  "accent": "#1f5fbf",
+  "accentDark": "#8ab4f8",
+  "nested": [],
+  "logs": "",
+  "searchHint": ""
+}

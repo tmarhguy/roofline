@@ -10,7 +10,7 @@ COMPOSE := docker compose
 DEV_COMPOSE := $(COMPOSE) -f compose.yaml -f compose.dev.yaml
 PLACEHOLDER_WEBHOOK := https://discord.com/api/webhooks/000000000000000000/replace-me
 
-.PHONY: help setup install up dev down logs test lint check smoke verify traffic tunnel clean
+.PHONY: help setup install up dev down logs test lint check smoke verify traffic tunnel clean docs docs-check docs-clean docs-open docs-diagrams
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-10s %s\n", $$1, $$2}'
@@ -64,3 +64,21 @@ tunnel: ## Print the SSH tunnel command for private Prometheus/Alertmanager (HOS
 
 clean: ## Stop the stack and delete volumes
 	$(COMPOSE) down -v
+
+
+docs: ## Build the Asciidoctor documentation site into build/docs
+	bash scripts/build-docs.sh
+
+docs-clean: ## Remove build/docs
+	rm -rf build/docs
+
+docs-open: docs ## Build docs and serve on http://127.0.0.1:8000
+	python3 -m http.server --bind 127.0.0.1 --directory build/docs 8000
+
+docs-diagrams: ## Render docs/diagrams/*.json into docs/images/*.svg
+	python3 scripts/render-docs-diagrams.py
+
+docs-check: docs ## Build docs and run static validation
+	python3 scripts/render-docs-diagrams.py --check
+	python3 scripts/check-docs.py
+	python3 scripts/test-docs-template.py

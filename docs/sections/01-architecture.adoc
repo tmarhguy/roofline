@@ -1,0 +1,18 @@
+[#architecture]
+== Architecture
+
+All services share one Docker Compose network on a single EC2 host.
+
+[cols="1,2,2",options="header"]
+|===
+| Surface | Address | Notes
+| App | `:80` or TLS via Caddy | FastAPI UI, `POST /api/analyze`, `/health`, `/metrics`
+| Grafana | `:3000` or `grafana.` hostname | Anonymous Viewer; admin password in `.env`
+| Prometheus | `127.0.0.1:9090` | SSH tunnel only (`make tunnel`)
+| Alertmanager | `127.0.0.1:9093` | SSH tunnel only
+| Blackbox | internal | Scraped by Prometheus; not published
+|===
+
+The app image is built from a pinned `python:3.12.16-slim` Dockerfile, runs as non-root `appuser`, and declares a `HEALTHCHECK` on `/health`. Compose pins Prometheus, Grafana, Blackbox, and Alertmanager image tags. `compose.dev.yaml` adds hot reload for local work (`make dev`).
+
+IMPORTANT: Prometheus and Alertmanager stay bound to localhost. Graders use the public app and Grafana; operators reach scrape UIs with `make tunnel HOST=<EIP>`.

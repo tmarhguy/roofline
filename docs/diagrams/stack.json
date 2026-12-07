@@ -1,0 +1,10 @@
+{
+  "title": "Roofline Lab stack",
+  "subtitle": "Single EC2 host · Docker Compose · public app and Grafana · private Prometheus",
+  "layout": "banner",
+  "rows": [
+    ["App", "FastAPI roofline model, UI, /health, /metrics", "port 80/443"],
+    ["Observe", "Prometheus scrapes · Blackbox probes · Grafana", "15 s"],
+    ["Alert", "Alertmanager routes failures to Discord", "webhook"]
+  ]
+}

@@ -1,0 +1,67 @@
+= GPU Roofline Lab
+:author: Tyrone Marhguy
+:doctype: book
+:toc: left
+:toclevels: 2
+:sectnums:
+:sectnumlevels: 2
+:icons!:
+:stylesheet!:
+:webfonts!:
+:docinfo: shared
+:imagesdir: images
+:experimental:
+
+[preface]
+[#overview]
+== GPU Roofline Lab
+
+A hackathon-sized FastAPI service that applies the roofline model to a GPU workload, wrapped in the DevOps stack that is the real subject of the CIS 1912 final: containers, one-command setup, CI, tests, metrics, dashboards, health checks, and alerting on AWS EC2.
+
+[.lead-metrics]
+`make up` · EC2 t3.small · Prometheus + Grafana · Discord alerts
+
+Live surfaces:
+
+* App: https://roofline.tmarhguy.com[roofline.tmarhguy.com] (interim EIP: http://18.207.63.201[])
+* Grafana (anonymous Viewer): https://grafana.roofline.tmarhguy.com[grafana.roofline.tmarhguy.com]
+* Graded write-up (repo root): https://github.com/tmarhguy/roofline/blob/main/WRITEUP.md[`WRITEUP.md`]
+* Source: https://github.com/tmarhguy/roofline[tmarhguy/roofline]
+
+.System overview
+image::stack.svg[App, observability, and alerting on one Compose network,width=800,link=images/stack.svg]
+
+=== Quick start
+
+Requirements: Docker Engine with Compose v2, GNU make, bash, curl, and python3.
+
+[source,sh]
+----
+git clone https://github.com/tmarhguy/roofline.git && cd roofline
+make up
+open http://localhost:8000
+open http://localhost:3000
+----
+
+`make up` creates `.env` and a Discord webhook placeholder if missing, builds the app image, starts the stack, and waits until healthy.
+
+=== Contents
+
+* <<architecture,Architecture>> — Compose topology and public vs private ports.
+* <<topics,Topics and pillars>> — the ten DevOps topics claimed for grading.
+* <<deploy,Deploy on AWS>> — EC2, DNS, security group, TLS profile.
+* <<observability,Observability>> — metrics, dashboards, probes, alerts.
+* <<writeup,Write-up>> — Gradescope deliverable and how it relates to this manual.
+* <<about,About>> — author.
+
+include::sections/01-architecture.adoc[]
+
+include::sections/02-topics.adoc[]
+
+include::sections/03-deploy.adoc[]
+
+include::sections/04-observability.adoc[]
+
+include::sections/05-writeup.adoc[]
+
+include::sections/06-about.adoc[]

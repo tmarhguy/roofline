@@ -1,0 +1,12 @@
+[#about]
+[preface]
+== About
+
+I'm Tyrone Marhguy, a Computer Engineering student at the https://www.upenn.edu[University of Pennsylvania] (class of 2028). GPU Roofline Lab is my CIS 1912 DevOps final: a small roofline analyzer used as the vehicle for containerization, CI, tests, and observability on AWS.
+
+=== Related work
+
+* https://tomato.tmarhguy.com[Tomato] — 32-bit computer (https://github.com/tmarhguy/tomato[repo])
+* https://github.com/tmarhguy/gpu[Pineapple GPU] — programmable 3D GPU on Nexys A7
+* https://github.com/tmarhguy/mac-unit[SRAM MAC] — full-custom 6T SRAM study
+* https://tmarhguy.com[tmarhguy.com] · https://github.com/tmarhguy[GitHub]

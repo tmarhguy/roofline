@@ -1,0 +1,27 @@
+[#topics]
+== Topics and pillars
+
+Ten configured practices cover Reproducibility, Portability, and Observability. Each topic in https://github.com/tmarhguy/roofline/blob/main/WRITEUP.md[`WRITEUP.md`] states the pillar(s), what we would do without it, and what goes wrong.
+
+[cols="1,2,3",options="header"]
+|===
+| # | Topic | Pillars
+| 1 | Dockerfile | Reproducibility, Portability
+| 2 | Docker Compose | Reproducibility, Portability
+| 3 | CI (GitHub Actions) | Reproducibility, Portability
+| 4 | Automated tests in CI | Reproducibility
+| 5 | Metrics (Prometheus) | Observability
+| 6 | Dashboards (Grafana) | Observability
+| 7 | Makefile one-command setup | Reproducibility, Portability
+| 8 | Pre-commit hooks | Reproducibility
+| 9 | Health check monitoring | Observability
+| 10 | Alerting (Alertmanager → Discord) | Observability
+|===
+
+=== Pillar coverage
+
+* *Reproducibility:* topics 1, 2, 3, 4, 7, 8
+* *Portability:* topics 1, 2, 3, 7
+* *Observability:* topics 5, 6, 9, 10
+
+CI runs lint (pre-commit), pytest with a 90% coverage gate, `promtool` / `amtool` config checks, then a full-stack Compose integration smoke on every push and pull request.

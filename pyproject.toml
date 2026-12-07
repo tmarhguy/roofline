@@ -10,6 +10,15 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.per-file-ignores]
+# Docs pipeline scripts emit long HTML/SVG string literals.
+"scripts/check-docs.py" = ["E501"]
+"scripts/docs-config.py" = ["E501"]
+"scripts/export-docs-template.py" = ["E501"]
+"scripts/prepare-docs.py" = ["E501"]
+"scripts/render-docs-diagrams.py" = ["E501"]
+"scripts/test-docs-template.py" = ["E501"]
+
 [tool.pytest.ini_options]
 addopts = "-v"
 testpaths = ["tests"]

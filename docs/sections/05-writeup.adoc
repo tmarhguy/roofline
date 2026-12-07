@@ -1,0 +1,12 @@
+[#writeup]
+== Write-up
+
+The graded CIS 1912 deliverable is the Markdown file at the repository root:
+
+https://github.com/tmarhguy/roofline/blob/main/WRITEUP.md[`WRITEUP.md`]
+
+It follows the official Gradescope / Ed template: project block, per-topic pillar / without / problems paragraphs, pillar coverage check, and pre-submission checklist. Submit the GitHub repo (or a zip of the code) on Gradescope — not a PDF.
+
+This documentation site is the public technical manual. It does not replace `WRITEUP.md` for grading. Keep both in sync when topics or live URLs change.
+
+NOTE: TLS (Caddy) and automated rollback (`scripts/deploy.sh`) may appear under “additional practices” in the write-up until verified on the live host.

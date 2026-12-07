@@ -1,0 +1,26 @@
+[#observability]
+== Observability
+
+=== Metrics
+
+The app exports `http_requests_total`, `http_request_duration_seconds`, `roofline_analyses_total`, and `roofline_bottleneck_total`. The `route` label uses the route template (or `unmatched`) so scanners cannot explode cardinality. Prometheus scrapes the app, Blackbox, and itself every 15 s from version-controlled config.
+
+=== Dashboards
+
+Grafana is provisioned from `monitoring/grafana/`: fixed Prometheus datasource UID and the “Roofline Lab: Operations” dashboard (scrape UP/DOWN, health probe, traffic, P95, bottlenecks). Anonymous Viewer is intentional for graders.
+
+=== Health checks
+
+* Docker `HEALTHCHECK` gates Compose `up --wait` and dependent startup.
+* Blackbox exporter performs HTTP GET `/health` every 15 s for an outside-the-process probe.
+
+=== Alerting
+
+Rules `RooflineAppDown`, `RooflineHealthProbeFailing`, and `RooflineHighP95Latency` route through Alertmanager to Discord (`webhook_url_file` Compose secret). Critical rules are unit-tested with `promtool` in CI.
+
+[source,sh]
+----
+# paste a real Discord webhook, keep mode 644
+$EDITOR secrets/discord_webhook_url
+docker compose restart alertmanager
+----

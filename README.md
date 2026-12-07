@@ -1,7 +1,8 @@
 <h1 align="center">GPU Roofline Lab</h1>
 <p align="center"><strong>A hackathon-sized FastAPI app wrapped in a full DevOps stack — containers, CI, tests, metrics, dashboards, health checks, and alerting on AWS.</strong></p>
 <p align="center">
-  <a href="https://github.com/tmarhguy/cis1912-final/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/tmarhguy/cis1912-final/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/tmarhguy/roofline/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/tmarhguy/roofline/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://tmarhguy.github.io/roofline/"><img alt="Docs" src="https://img.shields.io/badge/docs-tmarhguy.github.io%2Froofline-011F5B"></a>
   <a href="WRITEUP.md"><img alt="Course: CIS 1912" src="https://img.shields.io/badge/course-CIS%201912-011F5B"></a>
   <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-3776AB">
   <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688">
@@ -14,7 +15,8 @@
 <p align="center">
   <strong>Live app:</strong> <a href="https://roofline.tmarhguy.com">https://roofline.tmarhguy.com</a>
   · <strong>Dashboard:</strong> <a href="https://grafana.roofline.tmarhguy.com">https://grafana.roofline.tmarhguy.com</a> (anonymous Viewer)
-  · <strong>Graded write-up:</strong> <a href="WRITEUP.md">WRITEUP.md</a>
+  · <strong>Docs:</strong> <a href="https://tmarhguy.github.io/roofline/">tmarhguy.github.io/roofline</a>
+  · <strong>Write-up:</strong> <a href="WRITEUP.md">WRITEUP.md</a>
 </p>
 
 Given peak compute (TFLOPS), memory bandwidth (GB/s), and arithmetic intensity
@@ -28,7 +30,7 @@ all running on a single EC2 host.
 **Jump to:** [quick start](#quick-start) · [make targets](#make-targets) ·
 [API](#api) · [architecture](#architecture) · [topics & pillars](#topics--pillars) ·
 [deploy on EC2](#deploying-on-ec2) · [alerts](#alerts-to-discord) ·
-[WRITEUP.md](WRITEUP.md)
+[docs site](https://tmarhguy.github.io/roofline/) · [WRITEUP.md](WRITEUP.md)
 
 ## Quick start
 
@@ -36,7 +38,7 @@ all running on a single EC2 host.
 and python3 (for local tests and scripts).
 
 ```bash
-git clone https://github.com/tmarhguy/cis1912-final.git roofline && cd roofline
+git clone https://github.com/tmarhguy/roofline.git && cd roofline
 make up                       # creates .env + secrets placeholder, builds, starts, waits until healthy
 open http://localhost:8000    # app
 open http://localhost:3000    # Grafana (anonymous read-only; admin password in .env)
@@ -83,26 +85,43 @@ Also served: `GET /` (web UI), `GET /health`, `GET /metrics`. Invalid input
 
 ## Architecture
 
+One EC2 host, one Compose network. Public traffic hits Caddy; Prometheus stays on `127.0.0.1`.
+
+```mermaid
+flowchart LR
+  users([Internet])
+
+  subgraph edge [Public edge]
+    caddy[Caddy TLS]
+  end
+
+  subgraph compose [Docker Compose]
+    app[FastAPI app]
+    prom[Prometheus]
+    graf[Grafana]
+    bb[Blackbox]
+    am[Alertmanager]
+  end
+
+  discord([Discord])
+
+  users -->|"roofline.tmarhguy.com"| caddy
+  users -->|"grafana.roofline.tmarhguy.com"| caddy
+  caddy --> app
+  caddy --> graf
+  prom -->|scrape /metrics| app
+  prom -->|probe /health| bb
+  bb -->|GET /health| app
+  graf -->|PromQL| prom
+  prom --> am --> discord
 ```
-                 internet
-                    |
-        +-----------+------------------------+
-        | :443 roofline.tmarhguy.com         | :443 grafana.roofline.tmarhguy.com
-        v                                    v
-  +-----------+                        +-----------+
-  |   Caddy   |----------------------->|  Grafana  |
-  +-----+-----+                        +-----+-----+
-        |                                    | PromQL
-        v                                    v
-  +-----------+   scrape               +-------------+ ---alerts--> Alertmanager --> Discord
-  |    app    | <--------------------- |  Prometheus |
-  |  FastAPI  |                        +------+------+
-  +-----^-----+                               | probe
-        +------------------------------ +-----v------+
-                                        |  Blackbox  |
-                                        +------------+
-  Single Compose network on one EC2 host. Prometheus on 127.0.0.1 only.
-```
+
+| Path | Role |
+|---|---|
+| Caddy → app | HTTPS UI + API; public `/metrics` blocked |
+| Caddy → Grafana | Anonymous Viewer dashboard |
+| Prometheus → app / Blackbox | Scrapes and health probe (private `:9090`) |
+| Alertmanager → Discord | Push alerts from rule evaluations |
 
 ## Topics & pillars
 
@@ -140,7 +159,7 @@ for `roofline.tmarhguy.com` and `grafana.roofline.tmarhguy.com` → the Elastic 
 
 ```bash
 ./deploy/ec2-bootstrap.sh            # installs Docker, enables it at boot; log out and back in
-git clone https://github.com/tmarhguy/cis1912-final.git roofline && cd roofline
+git clone https://github.com/tmarhguy/roofline.git && cd roofline
 make setup
 # edit .env:
 #   GRAFANA_ADMIN_PASSWORD=<strong>

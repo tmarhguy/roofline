@@ -15,6 +15,10 @@
   · <strong>Write-up:</strong> <a href="WRITEUP.md">WRITEUP.md</a>
 </p>
 
+<p align="center">
+  <img src="media/12-live-app.png" alt="GPU Roofline Lab live UI" width="70%">
+</p>
+
 Given peak compute (TFLOPS), memory bandwidth (GB/s), and arithmetic intensity
 (FLOP/byte), the service returns attainable throughput, memory- vs compute-bound
 classification, utilization, the ridge point, and a log-log roofline chart. The
@@ -23,15 +27,9 @@ reproducible builds, one-command setup, CI, automated tests, Prometheus metrics,
 provisioned Grafana dashboards, black-box health probes, and Discord alerting —
 all running on a single EC2 host.
 
-**Jump to:** [quick start](#quick-start) · [make targets](#make-targets) ·
-[API](#api) · [architecture](#architecture) · [evidence](#evidence) ·
-[topics & pillars](#topics--pillars) · [deploy on EC2](#deploying-on-ec2) ·
-[alerts](#alerts-to-discord) · [docs site](https://tmarhguy.github.io/roofline/) ·
-[WRITEUP.md](WRITEUP.md)
-
-<p align="center">
-  <img src="media/12-live-app.png" alt="GPU Roofline Lab live UI" width="70%">
-</p>
+**Jump to:** [quick start](#quick-start) · [architecture](#architecture) ·
+[topics](#topics--pillars) · [deploy](#deploying-on-ec2) ·
+[alerts](#alerts-to-discord) · [WRITEUP.md](WRITEUP.md)
 
 ## Quick start
 
@@ -54,7 +52,8 @@ make test check               # unit/API tests and config validation (run make i
 | http://localhost:9090 | Prometheus (bound to `127.0.0.1`) |
 | http://localhost:9093 | Alertmanager (bound to `127.0.0.1`) |
 
-## Make targets
+<details>
+<summary><strong>Make targets</strong></summary>
 
 | Target | Purpose |
 |---|---|
@@ -65,12 +64,14 @@ make test check               # unit/API tests and config validation (run make i
 | `make dev` | Stack with hot reload of `app/` (no rebuild) |
 | `make test` | pytest with 90% coverage gate |
 | `make lint` | All pre-commit hooks on all files |
-| `make check` | `compose config`, `promtool check config`, `promtool test rules`, `amtool check-config` |
+| `make check` | `compose config`, `promtool` / `amtool` checks |
 | `make smoke` | API smoke test against the running app |
-| `make verify` | Prometheus targets/rules, Alertmanager and Grafana checks |
+| `make verify` | Prometheus, Alertmanager, and Grafana checks |
 | `make traffic URL=...` | Two minutes of mixed traffic so dashboards move |
-| `make tunnel HOST=<EIP>` | Print the SSH tunnel command for Prometheus / Alertmanager |
+| `make tunnel HOST=<EIP>` | SSH tunnel command for Prometheus / Alertmanager |
 | `make clean` | Stop and delete volumes |
+
+</details>
 
 ## API
 
@@ -124,43 +125,11 @@ flowchart LR
 | Prometheus → app / Blackbox | Scrapes and health probe (private `:9090`) |
 | Alertmanager → Discord | Push alerts from rule evaluations |
 
-## Evidence
-
-Numbered screenshots live in [`media/`](media/) (index: [`media/README.md`](media/README.md)). Full captions and per-topic embeds are in [`WRITEUP.md`](WRITEUP.md).
+Ops view (anonymous Grafana): [grafana.roofline.tmarhguy.com](https://grafana.roofline.tmarhguy.com)
 
 <p align="center">
-  <img src="media/08-grafana.png" alt="Grafana operations dashboard" width="48%">
-  &nbsp;
-  <img src="media/15-docker-desktop.png" alt="Docker Desktop Compose stack" width="48%">
+  <img src="media/08-grafana.png" alt="Grafana operations dashboard" width="70%">
 </p>
-<p align="center">
-  <img src="media/05-ci-green.png" alt="Green CI on main" width="48%">
-  &nbsp;
-  <img src="media/10-discord-firing.png" alt="Discord firing alert" width="48%">
-</p>
-<p align="center">
-  <img src="media/07-prom-targets.png" alt="Prometheus targets UP" width="48%">
-  &nbsp;
-  <img src="media/13-tls.png" alt="TLS padlock" width="48%">
-</p>
-
-| Shot | File |
-|---|---|
-| Dockerfile / non-root | [`01-docker-build.png`](media/01-docker-build.png) |
-| Compose healthy | [`02-compose-ps.png`](media/02-compose-ps.png) |
-| Hot reload | [`03-dev-reload.png`](media/03-dev-reload.png) |
-| Pytest + coverage | [`04-pytest.png`](media/04-pytest.png) |
-| CI green | [`05-ci-green.png`](media/05-ci-green.png) |
-| Prometheus targets | [`07-prom-targets.png`](media/07-prom-targets.png) |
-| Grafana | [`08-grafana.png`](media/08-grafana.png) |
-| Alert FIRING | [`09-alert-firing.png`](media/09-alert-firing.png) |
-| Discord firing / resolved | [`10-discord-firing.png`](media/10-discord-firing.png) · [`10-discord-resolved.png`](media/10-discord-resolved.png) |
-| Pre-commit block | [`11-precommit-block.png`](media/11-precommit-block.png) |
-| Live app | [`12-live-app.png`](media/12-live-app.png) |
-| TLS | [`13-tls.png`](media/13-tls.png) |
-| Docker Desktop | [`15-docker-desktop.png`](media/15-docker-desktop.png) |
-| Scrape logs | [`16-app-scrape-logs.png`](media/16-app-scrape-logs.png) |
-| GitHub checks | [`17-github-checks-green.png`](media/17-github-checks-green.png) |
 
 ## Topics & pillars
 
@@ -181,15 +150,14 @@ manual baseline it replaces, and the alternative tool we did not pick.
 | 9 | Health check monitoring (Blackbox) | Observability |
 | 10 | Alerting (Alertmanager → Discord) | Observability |
 
-Full explanations, architecture notes, reproduction steps, and evidence screenshots:
-**[WRITEUP.md](WRITEUP.md)**.
+Graded narrative, reproduction steps, and **all evidence screenshots**:
+**[WRITEUP.md](WRITEUP.md)** · index of shots: [`media/README.md`](media/README.md) · public manual: [docs site](https://tmarhguy.github.io/roofline/).
 
 ## Deploying on EC2
 
 Ubuntu 24.04 LTS, **t3.small**, 20 GB gp3, Elastic IP.
 
-**DNS (wherever you manage `tmarhguy.com` — Vercel, Cloudflare, Route 53, …):** A records
-for `roofline.tmarhguy.com` and `grafana.roofline.tmarhguy.com` → the Elastic IP.
+**DNS:** A records for `roofline.tmarhguy.com` and `grafana.roofline.tmarhguy.com` → the Elastic IP.
 
 | Hostname | Serves |
 |---|---|
@@ -211,18 +179,10 @@ make setup
 make up
 ```
 
-Without TLS yet: set `APP_PORT=80`, leave `COMPOSE_PROFILES` unset, and open port 3000;
-graders can use `http://roofline.tmarhguy.com` and `http://roofline.tmarhguy.com:3000`
-until Caddy is enabled.
-
-**Security group:** 22 from your IP only; 80 and 443 from anywhere (TLS); 3000 from
-anywhere only if Grafana is still published directly. Leave 9090, 9093, and 9115
-closed — reach them with `make tunnel HOST=<EIP>`.
+**Security group:** 22 from your IP only; 80 and 443 from anywhere (TLS). Leave 9090, 9093, and 9115 closed — reach them with `make tunnel HOST=<EIP>`.
 
 Docker is enabled under systemd and every Compose service uses
 `restart: unless-stopped`, so the stack returns after reboot.
-
-Optional: pull-based deploy with health-gated rollback (`scripts/deploy.sh`).
 
 ## Alerts to Discord
 
@@ -230,3 +190,7 @@ Alertmanager reads the webhook URL from `secrets/discord_webhook_url`
 (gitignored, mounted as a Compose secret). Replace the placeholder with a real
 webhook (Discord → Server Settings → Integrations → Webhooks), keep the file
 mode `644`, then `docker compose restart alertmanager`.
+
+Firing and resolved message screenshots are in the write-up under Topic 10
+([`10-discord-firing.png`](media/10-discord-firing.png),
+[`10-discord-resolved.png`](media/10-discord-resolved.png)).

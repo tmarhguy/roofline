@@ -29,5 +29,8 @@ CI runs lint (pre-commit), pytest with a 90% coverage gate, `promtool` / `amtool
 .Green CI on main
 image::media/05-ci-green.png[GitHub Actions workflow success,width=800]
 
+.All checks passed
+image::media/17-github-checks-green.png[CI and Docs checks green,width=800]
+
 .Pytest coverage gate
 image::media/04-pytest.png[31 passed, 100% coverage,width=800]

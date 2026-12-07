@@ -4,11 +4,7 @@
   <a href="https://github.com/tmarhguy/roofline/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/tmarhguy/roofline/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://tmarhguy.github.io/roofline/"><img alt="Docs" src="https://img.shields.io/badge/docs-tmarhguy.github.io%2Froofline-011F5B"></a>
   <a href="WRITEUP.md"><img alt="Course: CIS 1912" src="https://img.shields.io/badge/course-CIS%201912-011F5B"></a>
-  <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-3776AB">
-  <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688">
   <img alt="Docker Compose" src="https://img.shields.io/badge/runtime-Docker%20Compose-2496ED">
-  <img alt="Prometheus" src="https://img.shields.io/badge/metrics-Prometheus-E6522C">
-  <img alt="Grafana" src="https://img.shields.io/badge/dashboards-Grafana-F46800">
   <img alt="AWS EC2" src="https://img.shields.io/badge/host-AWS%20EC2-FF9900">
 </p>
 
@@ -34,7 +30,7 @@ all running on a single EC2 host.
 [WRITEUP.md](WRITEUP.md)
 
 <p align="center">
-  <img src="media/12-live-app.png" alt="GPU Roofline Lab live UI" width="920">
+  <img src="media/12-live-app.png" alt="GPU Roofline Lab live UI" width="70%">
 </p>
 
 ## Quick start
@@ -164,6 +160,7 @@ Numbered screenshots live in [`media/`](media/) (index: [`media/README.md`](medi
 | TLS | [`13-tls.png`](media/13-tls.png) |
 | Docker Desktop | [`15-docker-desktop.png`](media/15-docker-desktop.png) |
 | Scrape logs | [`16-app-scrape-logs.png`](media/16-app-scrape-logs.png) |
+| GitHub checks | [`17-github-checks-green.png`](media/17-github-checks-green.png) |
 
 ## Topics & pillars
 

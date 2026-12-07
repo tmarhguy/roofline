@@ -24,6 +24,9 @@ image::media/04-pytest.png[pytest 31 passed with 100% coverage,width=800]
 .CI on main
 image::media/05-ci-green.png[Green GitHub Actions workflow,width=800]
 
+.All checks passed
+image::media/17-github-checks-green.png[CI and Docs checks green,width=800]
+
 .Prometheus targets
 image::media/07-prom-targets.png[All scrape targets UP via SSH tunnel,width=800]
 

@@ -5,8 +5,8 @@
 **Name:** GPU Roofline Lab
 
 **Hosted URL (staff must be able to access it):** https://roofline.tmarhguy.com
-Interim (until DNS/TLS): http://18.207.63.201/
-Read-only Grafana dashboard: https://grafana.roofline.tmarhguy.com (interim: http://18.207.63.201:3000/)
+Fallback EIP: http://18.207.63.201/
+Read-only Grafana dashboard: https://grafana.roofline.tmarhguy.com
 
 **Repo / branch submitted:** https://github.com/tmarhguy/roofline · `main`
 **Docs:** https://tmarhguy.github.io/roofline/
@@ -67,7 +67,9 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** Steps get skipped; regressions and broken configs reach `main` and the live host.
 
-![Green CI on main](media/05-ci-green.png)
+![Green CI workflow graph](media/05-ci-green.png)
+
+![All GitHub checks passed](media/17-github-checks-green.png)
 
 ### Topic 4: Automated tests in CI
 
@@ -117,7 +119,7 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** Typos, missed steps, and slow onboarding whenever someone new clones the repo.
 
-*(Evidence shared with Topic 2: `02-compose-ps.png` — stack from one command.)*
+![Stack from one-command setup](media/02-compose-ps.png)
 
 ### Topic 8: Pre-commit hooks
 
@@ -141,7 +143,9 @@ The product is intentionally hackathon-sized: a pure roofline model, a FastAPI l
 
 **Problems that causes:** Silent downtime and delayed response when the process is hung or the endpoint fails.
 
-*(Evidence shared with Topics 5–6: Prometheus targets, Grafana health panel, app scrape logs.)*
+![Blackbox / scrape targets UP](media/07-prom-targets.png)
+
+![Health and metrics probes in app logs](media/16-app-scrape-logs.png)
 
 ### Topic 10: Alerting
 
@@ -183,7 +187,7 @@ HTTPS via the Compose `tls` profile; Caddy terminates certificates for both host
 | [`02-compose-ps.png`](media/02-compose-ps.png) | Full stack healthy |
 | [`03-dev-reload.png`](media/03-dev-reload.png) | Hot reload |
 | [`04-pytest.png`](media/04-pytest.png) | Tests + coverage gate |
-| [`05-ci-green.png`](media/05-ci-green.png) | Green CI on `main` |
+| [`05-ci-green.png`](media/05-ci-green.png) | Green CI workflow graph |
 | [`07-prom-targets.png`](media/07-prom-targets.png) | Targets UP |
 | [`08-grafana.png`](media/08-grafana.png) | Live Grafana dashboard |
 | [`09-alert-firing.png`](media/09-alert-firing.png) | Alert FIRING |
@@ -194,6 +198,7 @@ HTTPS via the Compose `tls` profile; Caddy terminates certificates for both host
 | [`13-tls.png`](media/13-tls.png) | TLS + `/metrics` blocked |
 | [`15-docker-desktop.png`](media/15-docker-desktop.png) | Docker Desktop stack |
 | [`16-app-scrape-logs.png`](media/16-app-scrape-logs.png) | Health/metrics scrapes |
+| [`17-github-checks-green.png`](media/17-github-checks-green.png) | All checks passed (CI + Docs) |
 
 Index: [`media/README.md`](media/README.md).
 

@@ -21,6 +21,9 @@ A hackathon-sized FastAPI service that applies the roofline model to a GPU workl
 [.lead-metrics]
 `make up` · EC2 t3.small · Prometheus + Grafana · Discord alerts
 
+.Operations dashboard (anonymous Viewer)
+image::media/08-grafana.png[Roofline Lab: Operations dashboard on Grafana,width=70%]
+
 Live surfaces:
 
 * App: https://roofline.tmarhguy.com[roofline.tmarhguy.com] (interim EIP: http://18.207.63.201[])

@@ -1171,8 +1171,18 @@ body { padding:0!important; font-family:Inter,-apple-system,BlinkMacSystemFont,"
   margin:20px auto;
   text-align:center;
 }
-.sect1:has(#overview) .imageblock img,
-.sect1:has(#overview) .imageblock .figure-link img {
+/* Overview screenshots (Grafana ops dashboard) at 70%. */
+.sect1:has(#overview) .imageblock:has(img[src*="media/"]) img,
+.sect1:has(#overview) .imageblock:has(img[src*="media/"]) .figure-link img {
+  width:auto !important;
+  max-width:70% !important;
+  max-height:720px !important;
+  min-width:0 !important;
+  margin-inline:auto;
+}
+/* Compact schematic under the lead screenshot. */
+.sect1:has(#overview) .imageblock:has(img[src$=".svg"]) img,
+.sect1:has(#overview) .imageblock:has(img[src$=".svg"]) .figure-link img {
   width:auto !important;
   max-width:min(320px, 92vw) !important;
   max-height:180px !important;
@@ -1181,8 +1191,12 @@ body { padding:0!important; font-family:Inter,-apple-system,BlinkMacSystemFont,"
 }
 @media(max-width:900px) {
   .sect1:has(#overview)>h2 { font-size:1.45rem; }
-  .sect1:has(#overview) .imageblock img,
-  .sect1:has(#overview) .imageblock .figure-link img {
+  .sect1:has(#overview) .imageblock:has(img[src*="media/"]) img,
+  .sect1:has(#overview) .imageblock:has(img[src*="media/"]) .figure-link img {
+    max-width:100% !important;
+  }
+  .sect1:has(#overview) .imageblock:has(img[src$=".svg"]) img,
+  .sect1:has(#overview) .imageblock:has(img[src$=".svg"]) .figure-link img {
     max-width:min(280px, 88vw) !important;
     max-height:160px !important;
   }

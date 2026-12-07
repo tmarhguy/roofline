@@ -28,8 +28,9 @@ provisioned Grafana dashboards, black-box health probes, and Discord alerting �
 all running on a single EC2 host.
 
 **Jump to:** [quick start](#quick-start) · [architecture](#architecture) ·
-[topics](#topics--pillars) · [deploy](#deploying-on-ec2) ·
-[alerts](#alerts-to-discord) · [WRITEUP.md](WRITEUP.md)
+[observability](#observability) · [topics](#topics--pillars) ·
+[deploy](#deploying-on-ec2) · [alerts](#alerts-to-discord) ·
+[WRITEUP.md](WRITEUP.md)
 
 ## Quick start
 
@@ -51,6 +52,22 @@ make test check               # unit/API tests and config validation (run make i
 | http://localhost:3000 | Grafana (anonymous Viewer; admin password in `.env`) |
 | http://localhost:9090 | Prometheus (bound to `127.0.0.1`) |
 | http://localhost:9093 | Alertmanager (bound to `127.0.0.1`) |
+
+`make up` brings the whole stack — app, Prometheus, Grafana, Blackbox, Alertmanager:
+
+<p align="center">
+  <img src="media/02-compose-ps.png" alt="docker compose ps — all services healthy" width="70%">
+</p>
+
+<p align="center">
+  <img src="media/15-docker-desktop.png" alt="Same stack in Docker Desktop" width="70%">
+</p>
+
+For local iteration, `make dev` enables hot reload:
+
+<p align="center">
+  <img src="media/03-dev-reload.png" alt="Uvicorn StatReload after editing app/main.py" width="70%">
+</p>
 
 <details>
 <summary><strong>Make targets</strong></summary>
@@ -84,6 +101,12 @@ curl -s -X POST localhost:8000/api/analyze \
 
 Also served: `GET /` (web UI), `GET /health`, `GET /metrics`. Invalid input
 (non-positive, non-finite, missing, extra, or non-numeric fields) returns **422**.
+
+The image runs as non-root `appuser` with a healthcheck on `/health`:
+
+<p align="center">
+  <img src="media/01-docker-build.png" alt="Docker build and whoami appuser" width="70%">
+</p>
 
 ## Architecture
 
@@ -125,17 +148,53 @@ flowchart LR
 | Prometheus → app / Blackbox | Scrapes and health probe (private `:9090`) |
 | Alertmanager → Discord | Push alerts from rule evaluations |
 
-Ops view (anonymous Grafana): [grafana.roofline.tmarhguy.com](https://grafana.roofline.tmarhguy.com)
+## Observability
+
+Provisioned Grafana dashboard (anonymous Viewer) at
+[grafana.roofline.tmarhguy.com](https://grafana.roofline.tmarhguy.com):
 
 <p align="center">
   <img src="media/08-grafana.png" alt="Grafana operations dashboard" width="70%">
 </p>
 
+Prometheus scrapes the app, Blackbox, and itself (tunnel with `make tunnel`):
+
+<p align="center">
+  <img src="media/07-prom-targets.png" alt="Prometheus targets UP" width="70%">
+</p>
+
+<p align="center">
+  <img src="media/16-app-scrape-logs.png" alt="App logs for /health and /metrics" width="70%">
+</p>
+
+## CI and tests
+
+Every push runs lint, pytest (coverage ≥ 90%), config checks, and a Compose
+integration smoke — plus the docs site build:
+
+<p align="center">
+  <img src="media/05-ci-green.png" alt="Green CI workflow on main" width="70%">
+</p>
+
+<p align="center">
+  <img src="media/17-github-checks-green.png" alt="All GitHub checks passed" width="70%">
+</p>
+
+<p align="center">
+  <img src="media/04-pytest.png" alt="pytest with 100% coverage" width="70%">
+</p>
+
+Pre-commit blocks leaked keys before they reach history:
+
+<p align="center">
+  <img src="media/11-precommit-block.png" alt="detect-private-key blocked the commit" width="70%">
+</p>
+
 ## Topics & pillars
 
 Ten DevOps topics covering **Reproducibility**, **Portability**, and
-**Observability**. Each claimed topic in the write-up names the pillar(s), the
-manual baseline it replaces, and the alternative tool we did not pick.
+**Observability**. Full five-part paragraphs and captions live in
+**[WRITEUP.md](WRITEUP.md)**; shot index in [`media/README.md`](media/README.md).
 
 | # | Topic | Pillars |
 |---|---|---|
@@ -149,9 +208,6 @@ manual baseline it replaces, and the alternative tool we did not pick.
 | 8 | Pre-commit hooks | Reproducibility |
 | 9 | Health check monitoring (Blackbox) | Observability |
 | 10 | Alerting (Alertmanager → Discord) | Observability |
-
-Graded narrative, reproduction steps, and **all evidence screenshots**:
-**[WRITEUP.md](WRITEUP.md)** · index of shots: [`media/README.md`](media/README.md) · public manual: [docs site](https://tmarhguy.github.io/roofline/).
 
 ## Deploying on EC2
 
@@ -181,8 +237,11 @@ make up
 
 **Security group:** 22 from your IP only; 80 and 443 from anywhere (TLS). Leave 9090, 9093, and 9115 closed — reach them with `make tunnel HOST=<EIP>`.
 
-Docker is enabled under systemd and every Compose service uses
-`restart: unless-stopped`, so the stack returns after reboot.
+Caddy terminates TLS and blocks public `/metrics`:
+
+<p align="center">
+  <img src="media/13-tls.png" alt="HTTPS padlock; /metrics blocked" width="70%">
+</p>
 
 ## Alerts to Discord
 
@@ -191,6 +250,14 @@ Alertmanager reads the webhook URL from `secrets/discord_webhook_url`
 webhook (Discord → Server Settings → Integrations → Webhooks), keep the file
 mode `644`, then `docker compose restart alertmanager`.
 
-Firing and resolved message screenshots are in the write-up under Topic 10
-([`10-discord-firing.png`](media/10-discord-firing.png),
-[`10-discord-resolved.png`](media/10-discord-resolved.png)).
+Stop the app → alert fires → Discord message; start it again → resolved:
+
+<p align="center">
+  <img src="media/09-alert-firing.png" alt="RooflineAppDown FIRING in Prometheus" width="70%">
+</p>
+
+<p align="center">
+  <img src="media/10-discord-firing.png" alt="Discord critical alert" width="55%">
+  &nbsp;
+  <img src="media/10-discord-resolved.png" alt="Discord resolved alert" width="55%">
+</p>
